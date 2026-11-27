@@ -2,6 +2,8 @@
 
 A collection of photography-related command line utilities.
 
+## Usage
+
 ### Border
 
 ```text
@@ -71,8 +73,6 @@ Options:
   -h, --help   Show this help message
 ```
 
-Output directories must already exist; filenames are generated from the input images.
-
 ## Installation
 
 Dependencies:
@@ -104,5 +104,4 @@ Run the smoke tests from the `test` directory:
 ```shell
 cd test
 ./test.sh
-bash ./test-websize.sh
 ```

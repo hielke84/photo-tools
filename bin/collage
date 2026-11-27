@@ -11,22 +11,22 @@ main() {
   while [[ $# -gt 0 ]]; do
     case $1 in
       -O|--output)
-        [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
+        require_nonempty_option_value "$@"
         outputPath="$2"
         shift 2
         ;;
       -c|--color)
-        [[ $# -ge 2 ]] || die "Missing value for $1"
+        require_nonempty_option_value "$@"
         borderColor="$2"
         shift 2
         ;;
       -w|--width)
-        [[ $# -ge 2 ]] || die "Missing value for $1"
+        require_nonempty_option_value "$@"
         borderPercentage="$2"
         shift 2
         ;;
       -o|--orientation)
-        [[ $# -ge 2 ]] || die "Missing value for $1 (expected h or v)"
+        require_nonempty_option_value "$@"
         case "$2" in
           h|horizontal)
             orientation="h"
@@ -177,6 +177,10 @@ die() {
    echo "Error: $*" >&2
    exit 1
  }
+
+require_nonempty_option_value() {
+  [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
+}
 
  require_command() {
    local cmd="$1"

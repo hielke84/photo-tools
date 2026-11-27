@@ -11,22 +11,22 @@ main() {
   while [[ $# -gt 0 ]]; do
     case $1 in
       -O|--output)
-        [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
+        require_nonempty_option_value "$@"
         outputPath="$2"
         shift 2
         ;;
       -c|--color)
-        [[ $# -ge 2 ]] || die "Missing value for $1"
+        require_nonempty_option_value "$@"
         borderColor="$2"
         shift 2
         ;;
       -w|--width)
-        [[ $# -ge 2 ]] || die "Missing value for $1"
+        require_nonempty_option_value "$@"
         borderWidth="$2"
         shift 2
         ;;
       -r|--ratio)
-        [[ $# -ge 2 ]] || die "Missing value for $1"
+        require_nonempty_option_value "$@"
         aspectRatio="$2"
         shift 2
         ;;
@@ -143,6 +143,10 @@ calcInt() {
 die() {
   echo "Error: $*" >&2
   exit 1
+}
+
+require_nonempty_option_value() {
+  [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
 }
 
 require_command() {

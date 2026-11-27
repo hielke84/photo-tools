@@ -23,6 +23,19 @@ main() {
   assert_fails ../bin/collage -o x    2x3.jpg 2x3.jpg
   assert_fails ../bin/websize         missing-file.jpg
   assert_fails ../bin/websize         out/2x3_b.jpg
+
+  for option in -O --output -c --color -w --width -r --ratio; do
+    assert_fails ../bin/border "$option"
+    assert_fails ../bin/border "$option" ""
+  done
+  for option in -O --output -c --color -w --width -o --orientation; do
+    assert_fails ../bin/collage "$option"
+    assert_fails ../bin/collage "$option" ""
+  done
+  for option in -O --output -w --width; do
+    assert_fails ../bin/websize "$option"
+    assert_fails ../bin/websize "$option" ""
+  done
 }
 
 color_message() {
