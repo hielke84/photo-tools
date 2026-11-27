@@ -66,6 +66,12 @@ main() {
   fi
   is_integer "$widthNew" || die "-w/--width must be a positive integer"
 
+  width=$(magick identify -ping -format '%w' "${filepath}[0]")
+  if [[ ${#width} -lt ${#widthNew} ]] ||
+     { [[ ${#width} -eq ${#widthNew} ]] && [[ "$width" < "$widthNew" || "$width" == "$widthNew" ]]; }; then
+    die "Image width ($width px) must be greater than the requested width ($widthNew px); no output created"
+  fi
+
   filename=$(basename -- "$filepath")
   filenameBase="${filename%.*}"
   filenameExtension="${filename##*.}"
@@ -83,13 +89,14 @@ usage() {
   u=$(tput smul)
   n=$(tput sgr0)
 
-  echo "${b}${u}WEBSIZE$n"
+  echo "Downscales an image to a web-friendly width while preserving aspect ratio."
+  echo "Images at or below the requested width are ignored."
   echo
   echo "Usage: $(basename "$0") [OPTIONS] ${u}FILE${n}"
   echo
   echo "Options:"
   echo "  -w, --width WIDTH"
-  echo "               Set output width in pixels. Default: 1080"
+  echo "               Set maximum output width in pixels. Default: 1080"
   echo "  -O, --output DIR"
   echo "               Write the output image to DIR (default: current directory)."
   echo "  -h, --help   Show this help message"

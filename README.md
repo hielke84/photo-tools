@@ -58,13 +58,14 @@ Options:
 ### Websize
 
 ```text
-Resizes an image to a web-friendly width while preserving aspect ratio.
+Downscales an image to a web-friendly width while preserving aspect ratio.
+Images at or below the requested width are ignored.
 
 Usage: websize [OPTIONS] FILE
 
 Options:
   -w, --width WIDTH
-               Set output width in pixels. Default: 1080
+               Set maximum output width in pixels. Default: 1080
   -O, --output DIR
                Write the output image to DIR (default: current directory).
   -h, --help   Show this help message
@@ -103,4 +104,5 @@ Run the smoke tests from the `test` directory:
 ```shell
 cd test
 ./test.sh
+bash ./test-websize.sh
 ```
