@@ -1,31 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-die() {
-  echo "Error: $*" >&2
-  exit 1
-}
-
-require_command() {
-  local cmd="$1"
-  local label="${2:-$1}"
-
-  command -v "$cmd" >/dev/null 2>&1 || die "$label is not installed"
-}
-
-require_file() {
-  local path="$1"
-  [[ -f "$path" ]] || die "File not found: $path"
-}
-
-is_number() {
-  [[ "$1" =~ ^[0-9]+([.][0-9]+)?$ ]]
-}
-
-is_ratio() {
-  [[ "$1" =~ ^[1-9][0-9]*x[1-9][0-9]*$ ]]
-}
-
 main() {
   borderColor=white
   borderWidth=2
@@ -126,16 +101,6 @@ main() {
   echo "Created $filenameNew"
 }
 
-calc() {
-  result=$(bc -l <<< "$1")
-  echo "$result"
-}
-
-calcInt() {
-  result=$(calc "scale=0; ($1) / 1")
-  echo "$result"
-}
-
 usage() {
   b=$(tput bold)
   u=$(tput smul)
@@ -163,6 +128,41 @@ usage() {
   echo "        Write the output image to DIR (default: current directory)."
   echo "  ${b}-h${n}, ${b}--help${n}"
   echo "        Show this help message."
+}
+
+calc() {
+  result=$(bc -l <<< "$1")
+  echo "$result"
+}
+
+calcInt() {
+  result=$(calc "scale=0; ($1) / 1")
+  echo "$result"
+}
+
+die() {
+  echo "Error: $*" >&2
+  exit 1
+}
+
+require_command() {
+  local cmd="$1"
+  local label="${2:-$1}"
+
+  command -v "$cmd" >/dev/null 2>&1 || die "$label is not installed"
+}
+
+require_file() {
+  local path="$1"
+  [[ -f "$path" ]] || die "File not found: $path"
+}
+
+is_number() {
+  [[ "$1" =~ ^[0-9]+([.][0-9]+)?$ ]]
+}
+
+is_ratio() {
+  [[ "$1" =~ ^[1-9][0-9]*x[1-9][0-9]*$ ]]
 }
 
 require_command magick "ImageMagick"
