@@ -30,7 +30,7 @@ main() {
   while [[ $# -gt 0 ]]; do
     case $1 in
       -O|--output)
-        [[ $# -ge 2 ]] || die "Missing value for $1"
+        [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
         outputPath="$2"
         shift 2
         ;;
@@ -61,6 +61,9 @@ main() {
 
   filepath="$1"
   require_file "$filepath"
+  if [[ -n "$outputPath" ]]; then
+    [[ -d "$outputPath" ]] || die "Directory not found: $outputPath"
+  fi
   is_integer "$widthNew" || die "-w/--width must be a positive integer"
 
   filename=$(basename -- "$filepath")
@@ -68,7 +71,7 @@ main() {
   filenameExtension="${filename##*.}"
   filenameNew="${filenameBase}_web.${filenameExtension}"
   if [[ -n "$outputPath" ]]; then
-    filenameNew="$outputPath"
+    filenameNew="${outputPath%/}/$filenameNew"
   fi
 
   magick "$filepath" -filter Lanczos -geometry "${widthNew}x" "$filenameNew"
@@ -87,8 +90,8 @@ usage() {
   echo "Options:"
   echo "  -w, --width WIDTH"
   echo "               Set output width in pixels. Default: 1080"
-  echo "  -O, --output FILE"
-  echo "               Write the output image to FILE instead of the generated filename."
+  echo "  -O, --output DIR"
+  echo "               Write the output image to DIR (default: current directory)."
   echo "  -h, --help   Show this help message"
 }
 

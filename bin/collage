@@ -32,7 +32,7 @@ main() {
   while [[ $# -gt 0 ]]; do
     case $1 in
       -O|--output)
-        [[ $# -ge 2 ]] || die "Missing value for $1"
+        [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
         outputPath="$2"
         shift 2
         ;;
@@ -85,6 +85,9 @@ main() {
   filepath2="$2"
   require_file "$filepath1"
   require_file "$filepath2"
+  if [[ -n "$outputPath" ]]; then
+    [[ -d "$outputPath" ]] || die "Directory not found: $outputPath"
+  fi
   is_number "$borderPercentage" || die "-w/--width must be a positive number"
 
   width1=$(magick identify -ping -format '%w' "$filepath1")
@@ -138,7 +141,7 @@ main() {
   filenameExtension="${filename1##*.}"
   filenameNew="${filenameBase1}+${filenameBase2}_${orientation}.${filenameExtension}"
   if [[ -n "$outputPath" ]]; then
-    filenameNew="$outputPath"
+    filenameNew="${outputPath%/}/$filenameNew"
   fi
 
   magick \
@@ -185,8 +188,8 @@ usage() {
   echo "        height (in case of a horizontal collage) or the original width (in case"
   echo "        of a vertical one)."
   echo "        Default: 2."
-  echo "  ${b}-O${n}, ${b}--output${n} FILE"
-  echo "        Write the output image to FILE instead of the generated filename."
+  echo "  ${b}-O${n}, ${b}--output${n} DIR"
+  echo "        Write the output image to DIR (default: current directory)."
   echo "  ${b}-h${n}, ${b}--help${n}"
   echo "        Show this help message."
 }

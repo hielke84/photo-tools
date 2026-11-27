@@ -23,8 +23,8 @@ Options:
   -r, --ratio RATIO
         Aspect ratio of the new image in the format wxh, for example: 2x3.
         Default: unchanged.
-  -O, --output FILE
-        Write the output image to FILE instead of the generated filename.
+  -O, --output DIR
+        Write the output image to DIR (default: current directory).
   -h, --help
         Show this help message.
 ```
@@ -49,8 +49,8 @@ Options:
         height (in case of a horizontal collage) or the original width (in case
         of a vertical one).
         Default: 2.
-  -O, --output FILE
-        Write the output image to FILE instead of the generated filename.
+  -O, --output DIR
+        Write the output image to DIR (default: current directory).
   -h, --help
         Show this help message.
 ```
@@ -65,10 +65,12 @@ Usage: websize [OPTIONS] FILE
 Options:
   -w, --width WIDTH
                Set output width in pixels. Default: 1080
-  -O, --output FILE
-               Write the output image to FILE instead of the generated filename.
+  -O, --output DIR
+               Write the output image to DIR (default: current directory).
   -h, --help   Show this help message
 ```
+
+Output directories must already exist; filenames are generated from the input images.
 
 ## Installation
 
