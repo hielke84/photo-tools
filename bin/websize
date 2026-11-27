@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+die() {
+  echo "Error: $*" >&2
+  exit 1
+}
+
+require_command() {
+  local cmd="$1"
+  local label="${2:-$1}"
+
+  command -v "$cmd" >/dev/null 2>&1 || die "$label is not installed"
+}
+
+require_file() {
+  local path="$1"
+  [[ -f "$path" ]] || die "File not found: $path"
+}
+
+is_integer() {
+  [[ "$1" =~ ^[1-9][0-9]*$ ]]
+}
+
+main() {
+  widthNew=1080
+  outputPath=""
+
+  positionalArgs=()
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      -O|--output)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
+        outputPath="$2"
+        shift 2
+        ;;
+      -w|--width)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
+        widthNew="$2"
+        shift 2
+        ;;
+      -h|--help)
+        usage
+        exit 0
+        ;;
+      -*)
+        die "Unknown option $1"
+        ;;
+      *)
+        positionalArgs+=("$1")
+        shift
+        ;;
+    esac
+  done
+
+  set -- "${positionalArgs[@]}"
+  [[ $# -eq 1 ]] || {
+    usage
+    die "Expected exactly 1 FILE argument"
+  }
+
+  filepath="$1"
+  require_file "$filepath"
+  is_integer "$widthNew" || die "-w/--width must be a positive integer"
+
+  filename=$(basename -- "$filepath")
+  filenameBase="${filename%.*}"
+  filenameExtension="${filename##*.}"
+  filenameNew="${filenameBase}_web.${filenameExtension}"
+  if [[ -n "$outputPath" ]]; then
+    filenameNew="$outputPath"
+  fi
+
+  magick "$filepath" -filter Lanczos -geometry "${widthNew}x" "$filenameNew"
+  echo "Created $filenameNew"
+}
+
+usage() {
+  b=$(tput bold)
+  u=$(tput smul)
+  n=$(tput sgr0)
+
+  echo "${b}${u}WEBSIZE$n"
+  echo
+  echo "Usage: $(basename "$0") [OPTIONS] ${u}FILE${n}"
+  echo
+  echo "Options:"
+  echo "  -w, --width WIDTH"
+  echo "               Set output width in pixels. Default: 1080"
+  echo "  -O, --output FILE"
+  echo "               Write the output image to FILE instead of the generated filename."
+  echo "  -h, --help   Show this help message"
+}
+
+require_command magick "ImageMagick"
+
+if [ $# -eq 0 ]; then
+  usage
+  exit 1
+fi
+
+main "$@"

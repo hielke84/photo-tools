@@ -55,6 +55,21 @@ Options:
         Show this help message.
 ```
 
+### Websize
+
+```text
+Resizes an image to a web-friendly width while preserving aspect ratio.
+
+Usage: websize [OPTIONS] FILE
+
+Options:
+  -w, --width WIDTH
+               Set output width in pixels. Default: 1080
+  -O, --output FILE
+               Write the output image to FILE instead of the generated filename.
+  -h, --help   Show this help message
+```
+
 ## Installation
 
 Dependencies:
