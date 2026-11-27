@@ -1,33 +1,66 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+die() {
+  echo "Error: $*" >&2
+  exit 1
+}
+
+require_command() {
+  local cmd="$1"
+  local label="${2:-$1}"
+
+  command -v "$cmd" >/dev/null 2>&1 || die "$label is not installed"
+}
+
+require_file() {
+  local path="$1"
+  [[ -f "$path" ]] || die "File not found: $path"
+}
+
+is_number() {
+  [[ "$1" =~ ^[0-9]+([.][0-9]+)?$ ]]
+}
+
+is_ratio() {
+  [[ "$1" =~ ^[1-9][0-9]*x[1-9][0-9]*$ ]]
+}
 
 main() {
   borderColor=white
   borderWidth=2
+  aspectRatio=""
+  outputPath=""
 
   positionalArgs=()
   while [[ $# -gt 0 ]]; do
     case $1 in
-      -c)
+      -O|--output)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
+        outputPath="$2"
+        shift 2
+        ;;
+      -c|--color)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
         borderColor="$2"
         shift 2
         ;;
-      -w)
+      -w|--width)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
         borderWidth="$2"
         shift 2
         ;;
-      -r)
+      -r|--ratio)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
         aspectRatio="$2"
         shift 2
-        ;;        
-      -h)
+        ;;
+      -h|--help)
         usage
         exit 0
         ;;
       -*)
-        echo "Unknown option $1"
-        echo
-        usage
-        exit 1
+        die "Unknown option $1"
         ;;
       *)
         positionalArgs+=("$1")
@@ -35,9 +68,21 @@ main() {
         ;;
     esac
   done
-  set -- "${positionalArgs[@]}" 
+  set -- "${positionalArgs[@]}"
+
+  [[ $# -eq 1 ]] || {
+    usage
+    die "Expected exactly 1 FILE argument"
+  }
 
   filepath="$1"
+  require_file "$filepath"
+
+  is_number "$borderWidth" || die "-w/--width must be a positive number"
+
+  if [[ -n "$aspectRatio" ]]; then
+    is_ratio "$aspectRatio" || die "-r/--ratio must be in wxh format, for example: 2x3"
+  fi
 
   width=$(magick identify -ping -format '%w' "$filepath")
   height=$(magick identify -ping -format '%h' "$filepath")
@@ -65,6 +110,9 @@ main() {
   filenameBase="${filename%.*}"
   filenameExtension="${filename##*.}"
   filenameNew="${filenameBase}_${aspectRatio}b.${filenameExtension}"
+  if [[ -n "$outputPath" ]]; then
+    filenameNew="$outputPath"
+  fi
 
   magick "$filepath" \
     -gravity Center \
@@ -96,29 +144,26 @@ usage() {
   echo "${b}${u}Usage:${n} ${b}$(basename "$0")${n} [OPTIONS] FILE"
   echo
   echo "${b}${u}Options:${n}"
-  echo "  ${b}-c${n} COLOR"
+  echo "  ${b}-c${n}, ${b}--color${n} COLOR"
   echo "        Set color of the border."
   echo "        Default: white."
-  echo "  ${b}-w${n} WIDTH"
+  echo "  ${b}-w${n}, ${b}--width${n} WIDTH"
   echo "        Set minimal width of the border, as a percentage of the original"
   echo "        height (if the new aspect ratio is wider than the original one)"
   echo "        or the original width (if the new aspect ratio is taller than the"
   echo "        original one)."
   echo "        Default: 2."
-  echo "  ${b}-r${n} RATIO"
+  echo "  ${b}-r${n}, ${b}--ratio${n} RATIO"
   echo "        Aspect ratio of the new image in the format ${b}w${n}x${b}h${n}, for example: 2x3."
   echo "        Default: unchanged."
+  echo "  ${b}-O${n}, ${b}--output${n} FILE"
+  echo "        Write the output image to FILE instead of the generated filename."
+  echo "  ${b}-h${n}, ${b}--help${n}"
+  echo "        Show this help message."
 }
 
-if ! [ -x "$(command -v magick)" ]; then
-  echo "Error: ImageMagick is not installed"
-  exit 1
-fi
-
-if ! [ -x "$(command -v bc)" ]; then
-  echo "Error: bc is not installed"
-  exit 1
-fi
+require_command magick "ImageMagick"
+require_command bc
 
 if [ $# -eq 0 ]; then
   usage

@@ -11,18 +11,22 @@ aspect ratio.
 Usage: border [OPTIONS] FILE
 
 Options:
-  -c COLOR
+  -c, --color COLOR
         Set color of the border.
         Default: white.
-  -w WIDTH
+  -w, --width WIDTH
         Set minimal width of the border, as a percentage of the original
         height (if the new aspect ratio is wider than the original one)
         or the original width (if the new aspect ratio is taller than the
         original one).
         Default: 2.
-  -r RATIO
+  -r, --ratio RATIO
         Aspect ratio of the new image in the format wxh, for example: 2x3.
         Default: unchanged.
+  -O, --output FILE
+        Write the output image to FILE instead of the generated filename.
+  -h, --help
+        Show this help message.
 ```
 
 ### Collage
@@ -33,25 +37,30 @@ Combines two images into a collage, separated and surrounded by a border.
 Usage: collage [OPTIONS] FILE1 FILE2
 
 Options:
-  -h
-        Make a horizontal collage.
-  -v
-        Make a vertical collage.
-
-        If -h and -v are not set, portrait images will result in a horizontal
+  -o, --orientation ORIENTATION
+        Set collage orientation: h (horizontal) or v (vertical).
+        If orientation is not set, portrait images will result in a horizontal
         collage, and landscape images in a vertical one.
-
-  -c COLOR
+  -c, --color COLOR
         Set color of the border.
         Default: white.
-  -w WIDTH
+  -w, --width WIDTH
         Set minimal width of the outer border, as a percentage of the original
         height (in case of a horizontal collage) or the original width (in case
         of a vertical one).
         Default: 2.
+  -O, --output FILE
+        Write the output image to FILE instead of the generated filename.
+  -h, --help
+        Show this help message.
 ```
 
 ## Installation
+
+Dependencies:
+
+- ImageMagick (`magick`)
+- Basic Calculator (`bc`) 
 
 The scripts should be placed in a directory that is on your `$PATH`, and they should be executable. For example:
 
@@ -62,10 +71,19 @@ chmod +x bin/*
 cp bin/* ~/bin
 ```
 
-Then add the following to your `~/.bashrc`:
+Then add the following to your `~/.bash_profile`, `~/.bashrc`, `~/.zshrc` or equivalent file:
 
 ```shell
 export PATH="$HOME/bin:$PATH";
 ```
 
 and restart your terminal.
+
+## Tests
+
+Run the smoke tests from the `test` directory:
+
+```shell
+cd test
+./test.sh
+```

@@ -1,33 +1,72 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+die() {
+  echo "Error: $*" >&2
+  exit 1
+}
+
+require_command() {
+  local cmd="$1"
+  local label="${2:-$1}"
+
+  command -v "$cmd" >/dev/null 2>&1 || die "$label is not installed"
+}
+
+require_file() {
+  local path="$1"
+  [[ -f "$path" ]] || die "File not found: $path"
+}
+
+is_number() {
+  [[ "$1" =~ ^[0-9]+([.][0-9]+)?$ ]]
+}
 
 main() {
   borderColor=white
   borderPercentage=2
+  orientation=""
+  outputPath=""
 
   positionalArgs=()
   while [[ $# -gt 0 ]]; do
     case $1 in
-      -c)
+      -O|--output)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
+        outputPath="$2"
+        shift 2
+        ;;
+      -c|--color)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
         borderColor="$2"
         shift 2
-        ;;      
-      -w)
+        ;;
+      -w|--width)
+        [[ $# -ge 2 ]] || die "Missing value for $1"
         borderPercentage="$2"
         shift 2
-        ;;        
-      -h)
-        orientation="h"
-        shift 1
         ;;
-      -v)
-        orientation="v"
-        shift 1
-        ;;               
-      -*)
-        echo "Unknown option $1"
-        echo
+      -o|--orientation)
+        [[ $# -ge 2 ]] || die "Missing value for $1 (expected h or v)"
+        case "$2" in
+          h|horizontal)
+            orientation="h"
+            ;;
+          v|vertical)
+            orientation="v"
+            ;;
+          *)
+            die "Invalid value for $1: $2 (expected h or v)"
+            ;;
+        esac
+        shift 2
+        ;;
+      -h|--help)
         usage
-        exit 1
+        exit 0
+        ;;
+      -*)
+        die "Unknown option $1"
         ;;
       *)
         positionalArgs+=("$1")
@@ -35,10 +74,18 @@ main() {
         ;;
     esac
   done
-  set -- "${positionalArgs[@]}" 
+  set -- "${positionalArgs[@]}"
+
+  [[ $# -eq 2 ]] || {
+    usage
+    die "Expected exactly 2 file arguments"
+  }
 
   filepath1="$1"
   filepath2="$2"
+  require_file "$filepath1"
+  require_file "$filepath2"
+  is_number "$borderPercentage" || die "-w/--width must be a positive number"
 
   width1=$(magick identify -ping -format '%w' "$filepath1")
   height1=$(magick identify -ping -format '%h' "$filepath1")
@@ -90,6 +137,9 @@ main() {
   filenameBase2="${filename2%.*}"
   filenameExtension="${filename1##*.}"
   filenameNew="${filenameBase1}+${filenameBase2}_${orientation}.${filenameExtension}"
+  if [[ -n "$outputPath" ]]; then
+    filenameNew="$outputPath"
+  fi
 
   magick \
     \( "$filepath1" -resize "${resize}" \) \
@@ -123,33 +173,26 @@ usage() {
   echo "${b}${u}Usage:${n} ${b}$(basename "$0")${n} [OPTIONS] FILE1 FILE2"
   echo
   echo "${b}${u}Options:${n}"
-  echo "  ${b}-h${n}"
-  echo "        Make a horizontal collage." 
-  echo "  ${b}-v${n}"
-  echo "        Make a vertical collage."
-  echo 
-  echo "        If ${b}-h${n} and ${b}-v${n} are not set, portrait images will result in a horizontal" 
+  echo "  ${b}-o${n}, ${b}--orientation${n} ORIENTATION"
+  echo "        Set collage orientation: ${b}h${n} (horizontal) or ${b}v${n} (vertical)."
+  echo "        If orientation is not set, portrait images will result in a horizontal"
   echo "        collage, and landscape images in a vertical one."
-  echo   
-  echo "  ${b}-c${n} COLOR"
+  echo "  ${b}-c${n}, ${b}--color${n} COLOR"
   echo "        Set color of the border."
   echo "        Default: white."
-  echo "  ${b}-w${n} WIDTH"
+  echo "  ${b}-w${n}, ${b}--width${n} WIDTH"
   echo "        Set minimal width of the outer border, as a percentage of the original"
   echo "        height (in case of a horizontal collage) or the original width (in case"
   echo "        of a vertical one)."
   echo "        Default: 2."
+  echo "  ${b}-O${n}, ${b}--output${n} FILE"
+  echo "        Write the output image to FILE instead of the generated filename."
+  echo "  ${b}-h${n}, ${b}--help${n}"
+  echo "        Show this help message."
 }
 
-if ! [ -x "$(command -v magick)" ]; then
-  echo "Error: ImageMagick is not installed"
-  exit 1
-fi
-
-if ! [ -x "$(command -v bc)" ]; then
-  echo "Error: bc is not installed"
-  exit 1
-fi
+require_command magick "ImageMagick"
+require_command bc
 
 if [ $# -eq 0 ]; then
   usage
